@@ -27,24 +27,34 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('My Store'),
+        title: Semantics(
+          excludeSemantics: true,
+          label: 'My store',
+          header: true,
+          child: const Text('My Store'),
+        ),
         actions: [
           StreamBuilder<List<CartItem>>(
             stream: cartBloc.cartStream,
             builder: (context, snapshot) {
               final cartItems = snapshot.data ?? [];
-              return Badge(
-                label: Text('${cartItems.length}'),
-                isLabelVisible: cartItems.isNotEmpty,
-                child: IconButton(
-                  icon: const Icon(Icons.shopping_cart),
-                  onPressed: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => const CartScreen(),
-                      ),
-                    );
-                  },
+              return Semantics(
+                excludeSemantics: true,
+                label: 'Carrito, ${cartItems.length} productos',
+                button: true,
+                child: Badge(
+                  label: Text('${cartItems.length}'),
+                  isLabelVisible: cartItems.isNotEmpty,
+                  child: IconButton(
+                    icon: const Icon(Icons.shopping_cart),
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => const CartScreen(),
+                        ),
+                      );
+                    },
+                  ),
                 ),
               );
             },
@@ -71,62 +81,87 @@ class _HomeScreenState extends State<HomeScreen> {
                   onTap: () {
                     Navigator.of(context).push(
                       MaterialPageRoute(
-                        builder: (context) => ProductDetailScreen(product: product),
+                        builder: (context) =>
+                            ProductDetailScreen(product: product),
                       ),
                     );
                   },
-                  child: Card(
-                    elevation: 4.0,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Expanded(
-                          child: Image.network(
-                            product.image,
-                            fit: BoxFit.cover,
+                  child: Semantics(
+                    container: true,
+                    child: Card(
+                      elevation: 4.0,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(
+                            child: Semantics(
+                              label:
+                                  '${product.title}, \$${product.price.toStringAsFixed(2)} dólares, toca dos veces para ver más detalles',
+                              button: true,
+                              child: ExcludeSemantics(
+                                child: Image.network(
+                                  product.image,
+                                  fit: BoxFit.cover,
+                                ),
+                              ),
+                            ),
                           ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.all(8.0),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                product.title,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 16.0,
+                          Padding(
+                            padding: const EdgeInsets.all(8.0),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                ExcludeSemantics(
+                                  child: Text(
+                                    product.title,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 16.0,
+                                    ),
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
                                 ),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              const SizedBox(height: 4.0),
-                              Text(
-                                '\$${product.price.toStringAsFixed(2)}',
-                                style: const TextStyle(
-                                  color: Colors.green,
-                                  fontSize: 14.0,
+                                const SizedBox(height: 4.0),
+                                ExcludeSemantics(
+                                  child: Text(
+                                    '\$${product.price.toStringAsFixed(2)}',
+                                    style: const TextStyle(
+                                      color: Colors.green,
+                                      fontSize: 14.0,
+                                    ),
+                                  ),
                                 ),
-                              ),
-                              Align(
-                                alignment: Alignment.bottomRight,
-                                child: IconButton(
-                                  icon: const Icon(Icons.add_shopping_cart),
-                                  onPressed: () {
-                                    cartBloc.addToCart(product);
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text('Product added to cart'),
-                                        duration: Duration(seconds: 1),
-                                      ),
-                                    );
-                                  },
+                                Align(
+                                  alignment: Alignment.bottomRight,
+                                  child: Semantics(
+                                    excludeSemantics: true,
+                                    label:
+                                        'Agregar ${product.title} al carrito',
+                                    button: true,
+                                    child: IconButton(
+                                      icon: const Icon(Icons.add_shopping_cart),
+                                      onPressed: () {
+                                        cartBloc.addToCart(product);
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          const SnackBar(
+                                            content: Text(
+                                              'Product added to cart',
+                                            ),
+                                            duration: Duration(seconds: 1),
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 );

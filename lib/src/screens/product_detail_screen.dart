@@ -19,11 +19,14 @@ class ProductDetailScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Center(
-                child: Image.network(
-                  product.image,
-                  height: 250,
-                  fit: BoxFit.contain,
+              Semantics(
+                label: 'Imagen de ${product.title}',
+                child: Center(
+                  child: Image.network(
+                    product.image,
+                    height: 250,
+                    fit: BoxFit.contain,
+                  ),
                 ),
               ),
               const SizedBox(height: 16.0),
@@ -60,17 +63,21 @@ class ProductDetailScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16.0),
               Center(
-                child: ElevatedButton(
-                  onPressed: () {
-                    cartBloc.addToCart(product);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Product added to cart'),
-                        duration: Duration(seconds: 1),
-                      ),
-                    );
-                  },
-                  child: const Text('Add to Cart'),
+                child: Semantics(
+                  label: 'Agregar ${product.title} al carrito',
+                  button: true,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      cartBloc.addToCart(product);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Product added to cart'),
+                          duration: Duration(seconds: 1),
+                        ),
+                      );
+                    },
+                    child: const Text('Add to Cart'),
+                  ),
                 ),
               ),
             ],
